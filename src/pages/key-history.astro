@@ -1,0 +1,265 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Keyboard Event Logger — Live KeyCode & Input Diagnostic | keyboardtester.com" description="Log keyboard events in real-time. View key, code, keyCode, location, and modifier flags for precise keyboard diagnostic and debugging." canonicalPath="/key-history">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-canvas py-12 border-b border-hairline">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-4">
+        Keyboard Event Logger<span class="text-cyan">.</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-body max-w-xl mx-auto">
+        A diagnostic dashboard showing raw browser keyboard events. Useful for developers debugging event handlers or checking specific key properties.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Logger Area -->
+  <section class="py-12 bg-canvas-soft flex-1">
+    <div class="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8">
+      
+      <!-- Split Controls & Input Target -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <!-- Target Box to Capture Inputs -->
+        <div 
+          id="event-capture-target" 
+          class="md:col-span-3 border border-hairline bg-canvas rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer shadow-sm focus:outline-none focus:ring-1 focus:ring-link transition-all"
+          tabindex="0"
+          aria-label="Event diagnostic box. Click to focus and press keys to log properties."
+        >
+          <span class="font-mono text-[10px] text-mute uppercase tracking-wider mb-2">Diagnostic Capture Target</span>
+          <span class="text-sm font-semibold text-body" id="capture-status">Click here to start logging events</span>
+          <span class="text-[10px] text-mute font-mono mt-4">Press any key combination, and details will appear in the table below.</span>
+        </div>
+
+        <!-- Controls Column -->
+        <div class="bg-canvas border border-hairline rounded-xl p-6 flex flex-col justify-between gap-3 shadow-sm">
+          <span class="font-mono text-[10px] text-mute uppercase tracking-wider">Log Controls</span>
+          <div class="flex flex-col gap-2">
+            <button 
+              id="clear-logs" 
+              class="w-full inline-flex items-center justify-center py-1.5 px-3 text-xs font-semibold rounded bg-canvas-soft border border-hairline text-ink hover:bg-canvas-soft-2 transition-all"
+            >
+              Clear Logs
+            </button>
+            <button 
+              id="export-csv" 
+              class="w-full inline-flex items-center justify-center py-1.5 px-3 text-xs font-semibold rounded bg-ink text-canvas hover:bg-white transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-link"
+            >
+              Export as CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Event Table -->
+      <div class="bg-canvas border border-hairline rounded-xl overflow-hidden shadow-md">
+        <div class="p-4 border-b border-hairline flex flex-wrap justify-between items-center gap-4">
+          <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider">Real-time Events</h3>
+          <div class="flex items-center gap-2">
+            <label for="event-search" class="sr-only">Filter events</label>
+            <input 
+              type="text" 
+              id="event-search" 
+              placeholder="Filter by key name…" 
+              class="px-2.5 py-1 text-xs rounded border border-hairline bg-canvas-soft text-ink focus:outline-none focus:ring-1 focus:ring-link min-w-[180px]"
+            />
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto max-h-[480px]">
+          <table class="w-full text-left border-collapse" id="logger-table">
+            <thead>
+              <tr class="bg-canvas-soft-2 border-b border-hairline text-mute font-mono text-[10px] uppercase">
+                <th class="py-3 px-4 font-semibold">Event</th>
+                <th class="py-3 px-4 font-semibold">Key</th>
+                <th class="py-3 px-4 font-semibold">Code</th>
+                <th class="py-3 px-4 font-semibold">KeyCode</th>
+                <th class="py-3 px-4 font-semibold">Location</th>
+                <th class="py-3 px-4 font-semibold">Modifiers</th>
+                <th class="py-3 px-4 font-semibold text-right">Timestamp</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline text-xs font-mono text-body" id="log-tbody">
+              <!-- Dynamically populated rows -->
+              <tr id="empty-row">
+                <td colspan="7" class="py-8 text-center text-mute text-xs">No keyboard events logged yet. Focus the capture target and press some keys.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Client-side Event log handler -->
+  <script>
+    const captureBox = document.getElementById('event-capture-target');
+    const captureStatus = document.getElementById('capture-status');
+    const logTbody = document.getElementById('log-tbody');
+    const emptyRow = document.getElementById('empty-row');
+    const clearBtn = document.getElementById('clear-logs');
+    const exportBtn = document.getElementById('export-csv');
+    const searchInput = document.getElementById('event-search') as HTMLInputElement;
+
+    let eventLogs: Array<{
+      event: string;
+      key: string;
+      code: string;
+      keycode: number;
+      location: string;
+      modifiers: string;
+      timestamp: string;
+    }> = [];
+    let isFocused = false;
+
+    // Focus Target event listeners
+    if (captureBox && captureStatus) {
+      captureBox.addEventListener('click', () => {
+        captureBox.focus();
+        isFocused = true;
+        captureStatus.textContent = "Listening for keyboard events...";
+        captureStatus.className = "text-sm font-semibold text-cyan animate-pulse";
+      });
+
+      captureBox.addEventListener('blur', () => {
+        isFocused = false;
+        captureStatus.textContent = "Click here to start logging events";
+        captureStatus.className = "text-sm font-semibold text-body";
+      });
+    }
+
+    function getLocationName(locationCode: number): string {
+      switch (locationCode) {
+        case 1: return "Left (Mod)";
+        case 2: return "Right (Mod)";
+        case 3: return "Numpad";
+        default: return "Standard";
+      }
+    }
+
+    function getModifiers(e: KeyboardEvent): string {
+      let mods: string[] = [];
+      if (e.ctrlKey) mods.push("Ctrl");
+      if (e.shiftKey) mods.push("Shift");
+      if (e.altKey) mods.push("Alt");
+      if (e.metaKey) mods.push("Meta");
+      return mods.length > 0 ? mods.join("+") : "-";
+    }
+
+    function logEvent(type: string, e: KeyboardEvent) {
+      if (!isFocused) return;
+      
+      e.preventDefault();
+
+      if (emptyRow) {
+        emptyRow.remove();
+      }
+
+      const logItem = {
+        event: type,
+        key: e.key === " " ? "Space" : e.key,
+        code: e.code,
+        keycode: e.keyCode,
+        location: getLocationName(e.location),
+        modifiers: getModifiers(e),
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + `.${String(Date.now() % 1000).padStart(3, '0')}`
+      };
+
+      // Add to array for CSV exporting
+      eventLogs.unshift(logItem);
+
+      // Render new table row
+      const row = document.createElement('tr');
+      row.className = `hover:bg-canvas-soft-2/50 transition-colors ${type === 'keydown' ? 'text-ink' : 'text-mute'}`;
+      
+      row.innerHTML = `
+        <td class="py-3 px-4 font-semibold">${type}</td>
+        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-canvas-soft border border-hairline font-bold">${logItem.key}</span></td>
+        <td class="py-3 px-4">${logItem.code}</td>
+        <td class="py-3 px-4">${logItem.keycode}</td>
+        <td class="py-3 px-4">${logItem.location}</td>
+        <td class="py-3 px-4">${logItem.modifiers}</td>
+        <td class="py-3 px-4 text-right text-mute">${logItem.timestamp}</td>
+      `;
+
+      if (logTbody) logTbody.prepend(row);
+      applyFilter();
+    }
+
+    // Capture standard document triggers
+    window.addEventListener('keydown', (e) => logEvent('keydown', e));
+    window.addEventListener('keyup', (e) => logEvent('keyup', e));
+
+    // Clear logs
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        eventLogs = [];
+        if (logTbody) {
+          logTbody.innerHTML = '';
+          if (emptyRow) logTbody.appendChild(emptyRow);
+        }
+      });
+    }
+
+    // Filter list
+    function applyFilter() {
+      if (!logTbody || !searchInput) return;
+      const query = searchInput.value.toLowerCase();
+      const rows = logTbody.querySelectorAll('tr');
+      
+      rows.forEach(row => {
+        if (row === emptyRow) return;
+        const keyCell = row.children[1]?.textContent?.toLowerCase() || '';
+        const codeCell = row.children[2]?.textContent?.toLowerCase() || '';
+        
+        if (keyCell.includes(query) || codeCell.includes(query)) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+
+    // CSV Export
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        if (eventLogs.length === 0) {
+          alert("No logs to export!");
+          return;
+        }
+
+        const headers = ["Event", "Key", "Code", "KeyCode", "Location", "Modifiers", "Timestamp"];
+        const csvRows = [headers.join(",")];
+
+        eventLogs.forEach(log => {
+          const values = [
+            log.event,
+            `"${log.key.replace(/"/g, '""')}"`,
+            log.code,
+            log.keycode,
+            log.location,
+            log.modifiers,
+            log.timestamp
+          ];
+          csvRows.push(values.join(","));
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," + csvRows.join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `keyboard_events_${Date.now()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+    }
+  </script>
+</Layout>

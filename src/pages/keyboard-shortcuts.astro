@@ -1,0 +1,292 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const defaultShortcuts = [
+  { combo: "Ctrl + C", action: "Copy selected content to clipboard" },
+  { combo: "Ctrl + V", action: "Paste content from clipboard" },
+  { combo: "Ctrl + X", action: "Cut selected content" },
+  { combo: "Ctrl + Z", action: "Undo last action" },
+  { combo: "Ctrl + Shift + Z", action: "Redo last undone action" },
+  { combo: "Ctrl + S", action: "Save current document or page" },
+  { combo: "Ctrl + F", action: "Search text within page / Find" },
+  { combo: "Ctrl + T", action: "Open a new browser tab" },
+  { combo: "Ctrl + W", action: "Close current tab" },
+  { combo: "Ctrl + R / F5", action: "Reload page" },
+  { combo: "Ctrl + Shift + T", action: "Reopen last closed tab" }
+];
+---
+
+<Layout title="Keyboard Shortcut Tester — Check Key Combos Online | keyboardtester.com" description="Test your keyboard shortcut combinations online. Verify multiple key combinations like Ctrl+Shift, Alt+Tab, and OS command overrides in real-time." canonicalPath="/keyboard-shortcuts">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-canvas py-12 border-b border-hairline">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-4">
+        Keyboard Shortcut Tester<span class="text-cyan">.</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-body max-w-xl mx-auto">
+        Verify if multi-key combinations register correctly on your computer. Modifiers and complex shortcuts are recorded and displayed in real-time.
+      </p>
+    </div>
+  </section>
+
+  <!-- Content & Testing Area -->
+  <section class="py-12 bg-canvas-soft flex-1">
+    <div class="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Tester Core column -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+          
+          <!-- Interactive Capture Box -->
+          <div 
+            id="shortcut-capture" 
+            class="relative flex flex-col items-center justify-center border border-hairline bg-canvas rounded-xl p-8 md:p-12 text-center h-[280px] shadow-sm cursor-pointer focus:outline-none focus:ring-1 focus:ring-link transition-all"
+            tabindex="0"
+            aria-label="Shortcut recording area. Press combinations to test them here."
+          >
+            <!-- Overlay guide -->
+            <div id="capture-overlay" class="absolute inset-0 bg-canvas/90 backdrop-blur-xs flex items-center justify-center rounded-xl z-20 transition-all duration-300">
+              <p class="text-sm font-semibold text-body">Click here to start recording shortcut combinations</p>
+            </div>
+
+            <!-- Big live keys output -->
+            <div class="flex flex-wrap items-center justify-center gap-3 z-10" id="live-keys-container">
+              <span class="text-xs text-mute font-mono">Press key combinations...</span>
+            </div>
+            
+            <p class="text-[10px] text-mute font-mono mt-8 absolute bottom-4">
+              All browser keyboard overrides (like Ctrl+P, Ctrl+S) are temporarily blocked so you can test them.
+            </p>
+          </div>
+
+          <!-- Modifiers Indicator Card -->
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider mb-4">Modifier Keys Held</h3>
+            <div class="grid grid-cols-4 gap-3 text-center">
+              <div id="mod-ctrl" class="py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all">Control</div>
+              <div id="mod-shift" class="py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all">Shift</div>
+              <div id="mod-alt" class="py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all">Alt</div>
+              <div id="mod-meta" class="py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all">Meta (Cmd/Win)</div>
+            </div>
+          </div>
+
+          <!-- History list -->
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider">Combination History</h3>
+              <button id="clear-history" class="text-[10px] font-mono text-mute hover:text-ink transition-colors">Clear History</button>
+            </div>
+            <div class="max-h-[160px] overflow-y-auto pr-2 divide-y divide-hairline" id="history-container">
+              <p class="text-xs text-mute font-mono py-2 text-center" id="empty-history-msg">No shortcuts recorded yet.</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sidebar Reference column -->
+        <div class="flex flex-col gap-6">
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider mb-4">Common Shortcuts Table</h3>
+            
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-hairline">
+                    <th class="py-2 text-[10px] font-mono uppercase text-mute">Combination</th>
+                    <th class="py-2 text-[10px] font-mono uppercase text-mute pl-4">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline">
+                  {defaultShortcuts.map((sc) => (
+                    <tr>
+                      <td class="py-2.5 text-xs font-mono font-semibold text-cyan whitespace-nowrap">{sc.combo}</td>
+                      <td class="py-2.5 text-xs text-body pl-4 leading-relaxed">{sc.action}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            <div class="mt-6 border-t border-hairline pt-4">
+              <p class="text-[10px] text-mute leading-relaxed font-mono">
+                * Note: macOS users substitute <code class="text-ink">Cmd</code> for <code class="text-ink">Ctrl</code> and <code class="text-ink">Opt</code> for <code class="text-ink">Alt</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Client-Side Event Controller -->
+  <script>
+    const captureBox = document.getElementById('shortcut-capture');
+    const captureOverlay = document.getElementById('capture-overlay');
+    const liveKeysContainer = document.getElementById('live-keys-container');
+    const historyContainer = document.getElementById('history-container');
+    const emptyMsg = document.getElementById('empty-history-msg');
+    const clearBtn = document.getElementById('clear-history');
+
+    // Modifier displays
+    const modCtrl = document.getElementById('mod-ctrl');
+    const modShift = document.getElementById('mod-shift');
+    const modAlt = document.getElementById('mod-alt');
+    const modMeta = document.getElementById('mod-meta');
+
+    let currentlyPressed = new Map();
+    let isFocused = false;
+
+    // Start capturing
+    if (captureBox && captureOverlay) {
+      captureBox.addEventListener('click', () => {
+        captureOverlay.classList.add('hidden');
+        captureBox.focus();
+        isFocused = true;
+      });
+
+      captureBox.addEventListener('focus', () => {
+        captureOverlay.classList.add('hidden');
+        isFocused = true;
+      });
+
+      captureBox.addEventListener('blur', () => {
+        captureOverlay.classList.remove('hidden');
+        isFocused = false;
+        resetModifiersUI();
+      });
+    }
+
+    // Helper to reset modifier styling
+    function resetModifiersUI() {
+      if (modCtrl) modCtrl.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+      if (modShift) modShift.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+      if (modAlt) modAlt.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+      if (modMeta) modMeta.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+    }
+
+    // Update modifiers UI dynamically
+    function updateModifiers(e: KeyboardEvent) {
+      if (!isFocused) return;
+      
+      if (modCtrl) {
+        if (e.ctrlKey) {
+          modCtrl.className = "py-2.5 px-3 rounded border border-cyan bg-cyan-soft text-xs font-mono font-bold text-cyan transition-all";
+        } else {
+          modCtrl.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+        }
+      }
+
+      if (modShift) {
+        if (e.shiftKey) {
+          modShift.className = "py-2.5 px-3 rounded border border-cyan bg-cyan-soft text-xs font-mono font-bold text-cyan transition-all";
+        } else {
+          modShift.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+        }
+      }
+
+      if (modAlt) {
+        if (e.altKey) {
+          modAlt.className = "py-2.5 px-3 rounded border border-cyan bg-cyan-soft text-xs font-mono font-bold text-cyan transition-all";
+        } else {
+          modAlt.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+        }
+      }
+
+      if (modMeta) {
+        if (e.metaKey) {
+          modMeta.className = "py-2.5 px-3 rounded border border-cyan bg-cyan-soft text-xs font-mono font-bold text-cyan transition-all";
+        } else {
+          modMeta.className = "py-2.5 px-3 rounded border border-hairline bg-canvas-soft-2 text-xs font-mono text-mute transition-all";
+        }
+      }
+    }
+
+    // Add combination to history list
+    function addComboToHistory(keysArray: string[]) {
+      if (!historyContainer) return;
+      
+      if (emptyMsg) {
+        emptyMsg.remove();
+      }
+
+      const comboDiv = document.createElement('div');
+      comboDiv.className = "flex justify-between items-center py-2.5";
+      
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      
+      const keysHTML = keysArray.map(key => `<kbd class="px-2 py-1 rounded bg-canvas-soft-2 border border-hairline font-mono text-[10px] text-ink font-semibold shadow-xs">${key}</kbd>`).join(' + ');
+
+      comboDiv.innerHTML = `
+        <div class="flex items-center gap-1">${keysHTML}</div>
+        <span class="text-[9px] font-mono text-mute">${timeStr}</span>
+      `;
+
+      historyContainer.prepend(comboDiv);
+    }
+
+    // Capture combination logic
+    window.addEventListener('keydown', (e) => {
+      if (!isFocused) return;
+      
+      // Stop browser overrides for combos
+      e.preventDefault();
+      
+      const code = e.code;
+      const key = e.key === " " ? "Space" : e.key;
+
+      // Add to map of pressed keys
+      currentlyPressed.set(code, key);
+
+      updateModifiers(e);
+      renderLiveKeys();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!isFocused) return;
+      
+      e.preventDefault();
+      
+      // Save current full combo before removing any keys
+      if (currentlyPressed.size > 0) {
+        const comboArray = Array.from(currentlyPressed.values());
+        // Avoid single modifier triggers (like just Ctrl)
+        const hasNonModifier = comboArray.some(key => !['Control', 'Shift', 'Alt', 'Meta'].includes(key));
+        
+        if (hasNonModifier || comboArray.length > 1) {
+          addComboToHistory(comboArray);
+        }
+      }
+      
+      // Remove from map
+      currentlyPressed.delete(e.code);
+
+      updateModifiers(e);
+      renderLiveKeys();
+    });
+
+    function renderLiveKeys() {
+      if (!liveKeysContainer) return;
+      
+      if (currentlyPressed.size === 0) {
+        liveKeysContainer.innerHTML = `<span class="text-xs text-mute font-mono">Press key combinations...</span>`;
+        return;
+      }
+
+      const keysHTML = Array.from(currentlyPressed.values()).map(key => {
+        return `<span class="px-4 py-2 text-sm font-semibold rounded-lg bg-cyan-soft text-cyan border border-cyan shadow-sm animate-scale font-mono">${key}</span>`;
+      }).join('<span class="text-mute font-mono px-1">+</span>');
+
+      liveKeysContainer.innerHTML = keysHTML;
+    }
+
+    // Clear history
+    if (clearBtn && historyContainer) {
+      clearBtn.addEventListener('click', () => {
+        historyContainer.innerHTML = '';
+        historyContainer.appendChild(emptyMsg || document.createElement('p'));
+      });
+    }
+  </script>
+</Layout>

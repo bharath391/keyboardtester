@@ -1,0 +1,395 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const paragraphs = [
+  "The quick brown fox jumps over the lazy dog. A slow, gentle breeze drifted through the quiet meadow, rustling the golden wildflowers that grew beside the winding stream.",
+  "Web development involves creating visual structures with HTML, styling them with modern CSS utility layers, and implementing client-side interactions in clean, performance-oriented JavaScript.",
+  "Mechanical keyboards utilize individual physical switches underneath each keycap to register keypresses, offering tactile feedback, acoustic click profiles, and superior durability over membrane sheets.",
+  "In computer programming, readability is paramount. Writing expressive code blocks with descriptive names and structured layout helps engineers maintain codebases across long product lifecycles.",
+  "To successfully deploy web applications on high-performance cloud infrastructure, developer platforms optimize content delivery pipelines, edge functions routing, and static asset preloading strategies."
+];
+---
+
+<Layout title="Typing Speed Test — WPM & Accuracy Checker | keyboardtester.com" description="Test your typing speed (WPM) and accuracy online. Clean responsive typing practice tool with real-time stats breakdown and customizable timer." canonicalPath="/typing-test">
+  <!-- Hero Header -->
+  <section class="relative overflow-hidden bg-canvas py-12 border-b border-hairline">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-4">
+        Test your typing speed<span class="text-cyan">.</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-body max-w-xl mx-auto">
+        Practice typing to improve your Words Per Minute (WPM) and input accuracy. Click the box below and start typing to begin the timer.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Test Section -->
+  <section class="py-12 bg-canvas-soft flex-1 flex flex-col justify-center">
+    <div class="mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8">
+      
+      <!-- Stats Summary -->
+      <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="bg-canvas border border-hairline rounded-lg p-4 text-center shadow-sm">
+          <span class="font-mono text-[10px] text-mute uppercase tracking-wider block mb-1">Speed (WPM)</span>
+          <span id="wpm-display" class="font-sans text-3xl font-bold text-ink">0</span>
+        </div>
+        <div class="bg-canvas border border-hairline rounded-lg p-4 text-center shadow-sm">
+          <span class="font-mono text-[10px] text-mute uppercase tracking-wider block mb-1">Accuracy (%)</span>
+          <span id="accuracy-display" class="font-sans text-3xl font-bold text-ink">100</span>
+        </div>
+        <div class="bg-canvas border border-hairline rounded-lg p-4 text-center shadow-sm">
+          <span class="font-mono text-[10px] text-mute uppercase tracking-wider block mb-1">Time Left (s)</span>
+          <span id="timer-display" class="font-sans text-3xl font-bold text-cyan">60</span>
+        </div>
+      </div>
+
+      <!-- Settings & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div class="flex items-center gap-2" id="time-selector">
+          <span class="text-xs text-mute font-mono uppercase">Duration:</span>
+          <button data-time="15" class="px-3 py-1 text-xs rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-body transition-all">15s</button>
+          <button data-time="30" class="px-3 py-1 text-xs rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-body transition-all">30s</button>
+          <button data-time="60" class="px-3 py-1.5 text-xs rounded-full border border-cyan text-cyan bg-cyan-soft font-semibold transition-all">60s</button>
+          <button data-time="120" class="px-3 py-1 text-xs rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-body transition-all">120s</button>
+        </div>
+        
+        <button 
+          id="restart-btn" 
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-ink text-canvas hover:bg-white transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-link"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3 3L22 4"/>
+          </svg>
+          Restart Test
+        </button>
+      </div>
+
+      <!-- Typing Core Container -->
+      <div 
+        id="typing-container" 
+        class="relative bg-canvas border border-hairline rounded-xl p-6 md:p-8 shadow-sm cursor-text min-h-[160px] focus:outline-none focus:ring-1 focus:ring-link transition-all"
+        tabindex="0"
+        aria-label="Typing test area. Press tab to select options, start typing to begin test."
+      >
+        <!-- Unfocused Overlay -->
+        <div id="focus-overlay" class="absolute inset-0 bg-canvas/90 backdrop-blur-xs flex items-center justify-center rounded-xl z-20 transition-all duration-300">
+          <p class="text-sm font-semibold text-body">Click here or press space to focus & start typing</p>
+        </div>
+
+        <!-- Hidden input for mobile keyboard capture -->
+        <input 
+          type="text" 
+          id="mobile-input" 
+          class="absolute opacity-0 pointer-events-none" 
+          aria-hidden="true" 
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+
+        <!-- Word Highlight Container -->
+        <div id="words-wrapper" class="font-mono text-base md:text-lg leading-relaxed tracking-wide select-none text-mute overflow-y-hidden max-h-[180px] break-words">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Results Modal (Hidden by default) -->
+      <div id="results-modal" class="hidden fixed inset-0 bg-canvas/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-canvas border border-hairline rounded-xl p-8 max-w-md w-full shadow-2xl">
+          <h2 class="font-sans text-xl font-bold text-ink mb-6 text-center">Test Complete!</h2>
+          
+          <div class="space-y-4 mb-6">
+            <div class="flex justify-between items-center py-2 border-b border-hairline">
+              <span class="text-xs text-body font-mono">Net Speed</span>
+              <span class="text-xl font-bold text-cyan" id="res-wpm">0 WPM</span>
+            </div>
+            <div class="flex justify-between items-center py-2 border-b border-hairline">
+              <span class="text-xs text-body font-mono">Accuracy</span>
+              <span class="text-xl font-bold text-ink" id="res-accuracy">100%</span>
+            </div>
+            <div class="flex justify-between items-center py-2 border-b border-hairline">
+              <span class="text-xs text-body font-mono">Raw Characters Typed</span>
+              <span class="text-base font-semibold text-ink" id="res-chars">0</span>
+            </div>
+            <div class="flex justify-between items-center py-2 border-b border-hairline">
+              <span class="text-xs text-body font-mono">Errors</span>
+              <span class="text-base font-semibold text-error" id="res-errors">0</span>
+            </div>
+          </div>
+
+          <button 
+            id="modal-close-btn" 
+            class="w-full inline-flex items-center justify-center py-2 px-4 rounded bg-ink text-canvas font-semibold hover:bg-white transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-link"
+          >
+            Practice Again
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Client-Side Typing Test Controller -->
+  <script define:vars={{ paragraphs }}>
+    let currentParagraph = "";
+    let testDuration = 60; // default 60s
+    let timeLeft = testDuration;
+    let timer = null;
+    let isTestRunning = false;
+    let isTestFinished = false;
+    
+    let typedChars = "";
+    let totalErrors = 0;
+    let charsTypedCount = 0;
+
+    const wordsWrapper = document.getElementById('words-wrapper');
+    const timerDisplay = document.getElementById('timer-display');
+    const wpmDisplay = document.getElementById('wpm-display');
+    const accuracyDisplay = document.getElementById('accuracy-display');
+    
+    const typingContainer = document.getElementById('typing-container');
+    const focusOverlay = document.getElementById('focus-overlay');
+    const mobileInput = document.getElementById('mobile-input');
+    
+    const timeSelector = document.getElementById('time-selector');
+    const restartBtn = document.getElementById('restart-btn');
+    
+    const resultsModal = document.getElementById('results-modal');
+    const resWpm = document.getElementById('res-wpm');
+    const resAccuracy = document.getElementById('res-accuracy');
+    const resChars = document.getElementById('res-chars');
+    const resErrors = document.getElementById('res-errors');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+
+    // Initialize test variables
+    function initTest() {
+      // Pick random paragraph
+      const randIdx = Math.floor(Math.random() * paragraphs.length);
+      currentParagraph = paragraphs[randIdx];
+      
+      typedChars = "";
+      totalErrors = 0;
+      charsTypedCount = 0;
+      timeLeft = testDuration;
+      isTestRunning = false;
+      isTestFinished = false;
+      
+      if (timer) clearInterval(timer);
+      
+      timerDisplay.textContent = String(timeLeft);
+      timerDisplay.className = "font-sans text-3xl font-bold text-cyan";
+      wpmDisplay.textContent = "0";
+      accuracyDisplay.textContent = "100";
+      
+      // Render text character spans
+      if (wordsWrapper) {
+        wordsWrapper.innerHTML = currentParagraph.split('').map((char, index) => {
+          let extraClasses = "";
+          if (index === 0) extraClasses = "border-l border-cyan animate-pulse";
+          return `<span class="char-span ${extraClasses}" id="char-${index}">${char}</span>`;
+        }).join('');
+      }
+
+      focusOverlay.classList.remove('hidden');
+      resultsModal.classList.add('hidden');
+    }
+
+    // Start Timer
+    function startTimer() {
+      isTestRunning = true;
+      timer = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = String(timeLeft);
+        
+        if (timeLeft <= 10) {
+          timerDisplay.className = "font-sans text-3xl font-bold text-error animate-pulse";
+        }
+        
+        calculateStats();
+
+        if (timeLeft <= 0) {
+          endTest();
+        }
+      }, 1000);
+    }
+
+    // Real-time calculation of WPM and Accuracy
+    function calculateStats() {
+      const elapsedMinutes = (testDuration - timeLeft) / 60;
+      if (elapsedMinutes <= 0) return;
+
+      // Net WPM calculation formula: (total characters typed / 5) / elapsed minutes
+      const rawWpm = (charsTypedCount / 5) / elapsedMinutes;
+      const netWpm = Math.max(0, Math.round(rawWpm - (totalErrors / elapsedMinutes)));
+      
+      const accuracy = charsTypedCount > 0 
+        ? Math.round(((charsTypedCount - totalErrors) / charsTypedCount) * 100) 
+        : 100;
+      
+      wpmDisplay.textContent = String(netWpm);
+      accuracyDisplay.textContent = String(Math.max(0, accuracy));
+    }
+
+    // End typing test
+    function endTest() {
+      isTestFinished = true;
+      isTestRunning = false;
+      clearInterval(timer);
+      
+      // Calculate final stats
+      const elapsedMinutes = testDuration / 60;
+      const rawWpm = (charsTypedCount / 5) / elapsedMinutes;
+      const netWpm = Math.max(0, Math.round(rawWpm - (totalErrors / elapsedMinutes)));
+      const accuracy = charsTypedCount > 0 
+        ? Math.round(((charsTypedCount - totalErrors) / charsTypedCount) * 100) 
+        : 100;
+
+      // Show stats in Modal
+      if (resWpm) resWpm.textContent = `${netWpm} WPM`;
+      if (resAccuracy) resAccuracy.textContent = `${Math.max(0, accuracy)}%`;
+      if (resChars) resChars.textContent = String(charsTypedCount);
+      if (resErrors) resErrors.textContent = String(totalErrors);
+      
+      resultsModal.classList.remove('hidden');
+      mobileInput.blur();
+    }
+
+    // Handle character key presses
+    function handleKeypress(key) {
+      if (isTestFinished) return;
+      
+      if (!isTestRunning) {
+        startTimer();
+      }
+
+      if (key === 'Backspace') {
+        if (typedChars.length > 0) {
+          const indexToRemove = typedChars.length - 1;
+          const prevSpan = document.getElementById(`char-${indexToRemove}`);
+          if (prevSpan) {
+            prevSpan.className = "char-span";
+          }
+          
+          typedChars = typedChars.slice(0, -1);
+          
+          // Move cursor
+          const currentSpan = document.getElementById(`char-${typedChars.length}`);
+          if (currentSpan) {
+            currentSpan.classList.add('border-l', 'border-cyan', 'animate-pulse');
+          }
+        }
+        return;
+      }
+
+      // Ignore modifiers and command inputs
+      if (key.length > 1) return;
+
+      const targetChar = currentParagraph[typedChars.length];
+      const charSpan = document.getElementById(`char-${typedChars.length}`);
+
+      if (charSpan) {
+        charSpan.classList.remove('border-l', 'border-cyan', 'animate-pulse');
+        
+        if (key === targetChar) {
+          charSpan.className = "char-span text-cyan font-semibold";
+        } else {
+          charSpan.className = "char-span text-error font-semibold underline decoration-wavy";
+          totalErrors++;
+        }
+        
+        typedChars += key;
+        charsTypedCount++;
+        
+        // Advance cursor to next char
+        const nextSpan = document.getElementById(`char-${typedChars.length}`);
+        if (nextSpan) {
+          nextSpan.classList.add('border-l', 'border-cyan', 'animate-pulse');
+        } else {
+          // Reached end of text
+          endTest();
+        }
+      }
+    }
+
+    // Bind event listeners
+    typingContainer.addEventListener('click', () => {
+      focusOverlay.classList.add('hidden');
+      typingContainer.focus();
+      mobileInput.focus(); // focus mobile keyboard
+    });
+
+    typingContainer.addEventListener('focus', () => {
+      focusOverlay.classList.add('hidden');
+    });
+
+    typingContainer.addEventListener('blur', () => {
+      if (!isTestRunning) {
+        focusOverlay.classList.remove('hidden');
+      }
+    });
+
+    // Capture inputs
+    typingContainer.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') return; // let tab navigation pass
+      
+      e.preventDefault();
+      
+      if (e.key === 'Escape') {
+        initTest();
+        return;
+      }
+      
+      handleKeypress(e.key);
+    });
+
+    // Mobile inputs mapping
+    mobileInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (val.length > 0) {
+        const lastChar = val[val.length - 1];
+        handleKeypress(lastChar);
+        e.target.value = ""; // clear buffer
+      }
+    });
+
+    mobileInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace') {
+        handleKeypress('Backspace');
+      }
+    });
+
+    // Duration Selector Handlers
+    timeSelector.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      
+      const newTime = parseInt(button.getAttribute('data-time'), 10);
+      testDuration = newTime;
+      
+      // Update selector buttons styling
+      timeSelector.querySelectorAll('button').forEach(btn => {
+        btn.className = "px-3 py-1 text-xs rounded-full border border-hairline bg-canvas hover:bg-canvas-soft-2 text-body transition-all";
+      });
+      button.className = "px-3 py-1.5 text-xs rounded-full border border-cyan text-cyan bg-cyan-soft font-semibold transition-all";
+      
+      initTest();
+    });
+
+    // Reset controls
+    restartBtn.addEventListener('click', initTest);
+    modalCloseBtn.addEventListener('click', initTest);
+
+    // Document-level shortcuts
+    window.addEventListener('keydown', (e) => {
+      // Allow focusing input by pressing space when overlay is active
+      if (e.key === ' ' && !focusOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        typingContainer.click();
+      }
+    });
+
+    // Load initial paragraph
+    initTest();
+  </script>
+</Layout>

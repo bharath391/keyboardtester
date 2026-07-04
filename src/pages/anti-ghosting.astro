@@ -1,0 +1,211 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Keyboard Anti-Ghosting & Rollover Tester | keyboardtester.com" description="Test your keyboard rollover capacity online. Check for ghosting, jamming, and simultaneously held keys (NKRO / 6KRO) in real-time." canonicalPath="/anti-ghosting">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden bg-canvas py-12 border-b border-hairline">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
+      <h1 class="font-sans text-3xl sm:text-4xl font-bold tracking-tight text-ink mb-4">
+        Keyboard Anti-Ghosting Test<span class="text-cyan">.</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-body max-w-xl mx-auto">
+        Press as many keys as possible at the same time to check for rollover limitations (N-Key Rollover) and matrix ghosting.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Test Section -->
+  <section class="py-12 bg-canvas-soft flex-1">
+    <div class="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Tester Display & Log -->
+        <div class="lg:col-span-2 flex flex-col gap-6">
+          
+          <!-- Key Rollover Box -->
+          <div 
+            id="rollover-capture" 
+            class="relative flex flex-col items-center justify-center border border-hairline bg-canvas rounded-xl p-8 text-center h-[260px] shadow-sm cursor-pointer focus:outline-none focus:ring-1 focus:ring-link transition-all"
+            tabindex="0"
+            aria-label="Rollover test area. Press multiple keys simultaneously to see count."
+          >
+            <!-- Overlay guide -->
+            <div id="rollover-overlay" class="absolute inset-0 bg-canvas/90 backdrop-blur-xs flex items-center justify-center rounded-xl z-20 transition-all duration-300">
+              <p class="text-sm font-semibold text-body">Click here to start testing simultaneous inputs (NKRO)</p>
+            </div>
+
+            <div class="flex flex-col items-center justify-center gap-2 z-10">
+              <span class="font-mono text-[10px] text-mute uppercase tracking-wider">Simultaneously Held Keys</span>
+              <span id="active-count" class="font-sans text-7xl font-bold text-cyan">0</span>
+              <span class="text-xs text-body" id="keyboard-rating">Press keys...</span>
+            </div>
+            
+            <p class="text-[10px] text-mute font-mono absolute bottom-4">
+              Tip: Press modifier keys (Shift, Ctrl, Alt) along with standard letter keys for maximum count.
+            </p>
+          </div>
+
+          <!-- Live Key Matrix Visualizer -->
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider mb-4">Keys Currently Held</h3>
+            <div class="flex flex-wrap gap-2 min-h-[48px] items-center" id="held-keys-container">
+              <span class="text-xs text-mute font-mono">No keys held...</span>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Right Side Panel - Info / Explainer -->
+        <div class="flex flex-col gap-6">
+          
+          <!-- High Score Stats -->
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider mb-4">Rollover Stats</h3>
+            <div class="space-y-4">
+              <div class="flex justify-between items-center py-2 border-b border-hairline">
+                <span class="text-xs text-body font-mono">Peak Rollover Record</span>
+                <span class="text-2xl font-bold text-ink" id="peak-count">0</span>
+              </div>
+              <div class="flex justify-between items-center py-2">
+                <span class="text-xs text-body font-mono">Matrix Rating</span>
+                <span class="text-xs font-semibold font-mono text-cyan" id="peak-rating">TBD</span>
+              </div>
+            </div>
+            <button id="reset-peak" class="w-full mt-4 inline-flex items-center justify-center py-1.5 px-3 text-xs font-semibold rounded bg-canvas-soft border border-hairline text-ink hover:bg-canvas-soft-2 transition-all">
+              Reset Peak Count
+            </button>
+          </div>
+
+          <!-- Explanation Card -->
+          <div class="bg-canvas border border-hairline rounded-xl p-6 shadow-sm">
+            <h3 class="font-sans text-xs font-semibold text-body uppercase tracking-wider mb-4">Rollover Levels Explained</h3>
+            <div class="space-y-3 font-mono text-[10px] leading-relaxed text-body">
+              <div>
+                <span class="text-ink font-semibold block mb-0.5">2-Key Rollover (2KRO)</span>
+                Standard membrane keyboards. Pressing more than 2 keys together may jam the controller.
+              </div>
+              <div>
+                <span class="text-ink font-semibold block mb-0.5">6-Key Rollover (6KRO)</span>
+                Common in USB office keyboards. Up to 6 standard keys can register at once.
+              </div>
+              <div>
+                <span class="text-ink font-semibold block mb-0.5">N-Key Rollover (NKRO)</span>
+                Premium gaming & mechanical keyboards. Every key pressed registers simultaneously with zero jamming.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Client-Side Key rollover tracking -->
+  <script>
+    const rolloverBox = document.getElementById('rollover-capture');
+    const rolloverOverlay = document.getElementById('rollover-overlay');
+    const activeCountEl = document.getElementById('active-count');
+    const keyboardRatingEl = document.getElementById('keyboard-rating');
+    const heldKeysContainer = document.getElementById('held-keys-container');
+    const peakCountEl = document.getElementById('peak-count');
+    const peakRatingEl = document.getElementById('peak-rating');
+    const resetPeakBtn = document.getElementById('reset-peak');
+
+    let currentlyPressed = new Map();
+    let peakCount = 0;
+    let isFocused = false;
+
+    // Focus state binding
+    if (rolloverBox && rolloverOverlay) {
+      rolloverBox.addEventListener('click', () => {
+        rolloverOverlay.classList.add('hidden');
+        rolloverBox.focus();
+        isFocused = true;
+      });
+
+      rolloverBox.addEventListener('focus', () => {
+        rolloverOverlay.classList.add('hidden');
+        isFocused = true;
+      });
+
+      rolloverBox.addEventListener('blur', () => {
+        rolloverOverlay.classList.remove('hidden');
+        isFocused = false;
+        currentlyPressed.clear();
+        updateUI();
+      });
+    }
+
+    function getRating(count: number) {
+      if (count === 0) return "No keys held";
+      if (count <= 2) return "Standard Matrix (2KRO)";
+      if (count <= 5) return "Enhanced Matrix (4KRO/5KRO)";
+      if (count <= 6) return "USB Standard (6KRO)";
+      if (count <= 10) return "Gaming Optimized (10KRO)";
+      return "Full Rollover (NKRO / N-Key)";
+    }
+
+    function updateUI() {
+      const count = currentlyPressed.size;
+      
+      // Update active count
+      if (activeCountEl) activeCountEl.textContent = String(count);
+      if (keyboardRatingEl) keyboardRatingEl.textContent = getRating(count);
+
+      // Update peak record
+      if (count > peakCount) {
+        peakCount = count;
+        if (peakCountEl) peakCountEl.textContent = String(peakCount);
+        if (peakRatingEl) peakRatingEl.textContent = getRating(peakCount);
+      }
+
+      // Render currently held keys
+      if (heldKeysContainer) {
+        if (count === 0) {
+          heldKeysContainer.innerHTML = `<span class="text-xs text-mute font-mono">No keys held...</span>`;
+          return;
+        }
+
+        heldKeysContainer.innerHTML = Array.from(currentlyPressed.values()).map(key => {
+          return `<span class="px-2.5 py-1 text-xs font-semibold rounded bg-cyan-soft text-cyan border border-cyan/40 font-mono">${key}</span>`;
+        }).join('');
+      }
+    }
+
+    // Document listener logic
+    window.addEventListener('keydown', (e) => {
+      if (!isFocused) return;
+      
+      e.preventDefault();
+      
+      const code = e.code;
+      const key = e.key === " " ? "Space" : e.key;
+
+      currentlyPressed.set(code, key);
+      updateUI();
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!isFocused) return;
+      
+      e.preventDefault();
+      
+      currentlyPressed.delete(e.code);
+      updateUI();
+    });
+
+    // Reset peak count
+    if (resetPeakBtn) {
+      resetPeakBtn.addEventListener('click', () => {
+        peakCount = 0;
+        if (peakCountEl) peakCountEl.textContent = "0";
+        if (peakRatingEl) peakRatingEl.textContent = "TBD";
+        updateUI();
+      });
+    }
+  </script>
+</Layout>

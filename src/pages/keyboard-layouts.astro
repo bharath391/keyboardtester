@@ -1,0 +1,139 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="ANSI vs ISO vs JIS Keyboard Layouts Explained | keyboardtester.com" description="Compare keyboard layout structures: ANSI, ISO, and JIS standards. Learn about mechanical keyboard sizes, physical layout differences, and key form-factors." canonicalPath="/keyboard-layouts">
+  <!-- Hero Header -->
+  <section class="relative overflow-hidden bg-canvas py-12 md:py-20 border-b border-hairline">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
+      <span class="font-mono text-[10px] text-cyan uppercase tracking-widest font-semibold block mb-3">Reference Guide</span>
+      <h1 class="font-sans text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink mb-6">
+        Understanding Keyboard Layouts & Sizes<span class="text-cyan">.</span>
+      </h1>
+      <p class="mx-auto max-w-2xl text-xs sm:text-sm text-body leading-relaxed text-pretty">
+        An educational guide describing the physical layout form factors, differences between ANSI and ISO layouts, and common mechanical keyboard size formats.
+      </p>
+    </div>
+  </section>
+
+  <!-- Informational Content -->
+  <section class="py-16 bg-canvas-soft flex-1">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      
+      <!-- ANSI vs ISO Comparison -->
+      <div class="bg-canvas border border-hairline rounded-xl p-6 md:p-8 shadow-sm mb-12">
+        <h2 class="font-sans text-xl font-bold text-ink mb-4">ANSI vs. ISO Layouts</h2>
+        <p class="text-xs text-body leading-relaxed mb-6">
+          The two most common physical keyboard standards are **ANSI** (primarily used in the United States) and **ISO** (common in Europe and international markets). The primary differences lie in the shape of the Enter key, the size of the Left Shift key, and the overall key count.
+        </p>
+
+        <!-- Visual representation drawing using CSS grids -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          <!-- ANSI Enter key diagram -->
+          <div class="border border-hairline bg-canvas-soft-2 p-4 rounded-lg">
+            <span class="font-mono text-[10px] text-mute uppercase tracking-wider block mb-3">ANSI (US Standard)</span>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center gap-1">
+                <div class="w-12 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">" '</div>
+                <div class="w-20 h-8 rounded border border-cyan bg-cyan-soft flex items-center justify-center text-[10px] font-mono font-bold text-cyan">Enter (1.25U)</div>
+              </div>
+              <div class="flex items-center gap-1">
+                <div class="w-16 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">Shift (2.25U)</div>
+                <div class="w-16 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">Z</div>
+              </div>
+            </div>
+            <ul class="text-[10px] text-body list-disc pl-4 mt-4 space-y-1">
+              <li>Horizontal rectangular Enter key.</li>
+              <li>Wide Left Shift key (2.25U).</li>
+              <li>Standard 104 keys (Full-size).</li>
+            </ul>
+          </div>
+
+          <!-- ISO Enter key diagram -->
+          <div class="border border-hairline bg-canvas-soft-2 p-4 rounded-lg">
+            <span class="font-mono text-[10px] text-mute uppercase tracking-wider block mb-3">ISO (European Standard)</span>
+            <div class="flex flex-col gap-2 relative">
+              <div class="flex items-center gap-1">
+                <div class="w-12 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">" '</div>
+                <!-- L-shape enter representation -->
+                <div class="w-12 h-16 rounded border border-cyan bg-cyan-soft flex items-center justify-center text-[10px] font-mono font-bold text-cyan z-10">Enter</div>
+              </div>
+              <div class="flex items-center gap-1 -mt-8">
+                <div class="w-10 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">Shift</div>
+                <div class="w-8 h-8 rounded border border-hairline bg-canvas flex items-center justify-center text-[10px] font-mono text-mute">\ |</div>
+              </div>
+            </div>
+            <ul class="text-[10px] text-body list-disc pl-4 mt-4 space-y-1">
+              <li>Vertical L-shaped Enter key.</li>
+              <li>Split Left Shift key with an extra key next to it.</li>
+              <li>Standard 105 keys (Full-size).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard sizes overview -->
+      <div class="bg-canvas border border-hairline rounded-xl p-6 md:p-8 shadow-sm mb-12">
+        <h2 class="font-sans text-xl font-bold text-ink mb-4">Mechanical Keyboard Sizes</h2>
+        <p class="text-xs text-body leading-relaxed mb-6">
+          Keyboards are classified by their size percentages relative to a full-size layout. Choosing a layout involves trading the convenience of dedicated keys (like the Numpad) for desk space and ergonomics.
+        </p>
+
+        <div class="space-y-6">
+          <div class="border-l-2 border-cyan pl-4">
+            <h3 class="text-sm font-semibold text-ink">Full-Size (100%)</h3>
+            <p class="text-xs text-body mt-1 leading-relaxed">
+              Standard office layout featuring 104-108 keys. Includes the alphanumeric section, function row, navigation group, and a dedicated Numpad. Best for data entry and accounting.
+            </p>
+          </div>
+
+          <div class="border-l-2 border-cyan pl-4">
+            <h3 class="text-sm font-semibold text-ink">Tenkeyless (80% / TKL)</h3>
+            <p class="text-xs text-body mt-1 leading-relaxed">
+              Removes the numeric pad on the right, keeping the function row and navigation block intact. This is the most popular layout for gamers as it allows more mouse movement area.
+            </p>
+          </div>
+
+          <div class="border-l-2 border-cyan pl-4">
+            <h3 class="text-sm font-semibold text-ink">75% Compact Layout</h3>
+            <p class="text-xs text-body mt-1 leading-relaxed">
+              Squeezes all TKL keys together, removing empty space blocks. The function keys sit directly above the numbers, and navigation keys align in a vertical column on the right. Extremely common on laptop keyboards.
+            </p>
+          </div>
+
+          <div class="border-l-2 border-cyan pl-4">
+            <h3 class="text-sm font-semibold text-ink">60% Minimalist</h3>
+            <p class="text-xs text-body mt-1 leading-relaxed">
+              Removes the function row, arrow keys, and navigation cluster. Arrow and function actions are mapped to secondary function layers (accessed by holding the <code class="text-ink">Fn</code> key). Best for maximum portability.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Membrane vs Mechanical section -->
+      <div class="bg-canvas border border-hairline rounded-xl p-6 md:p-8 shadow-sm">
+        <h2 class="font-sans text-xl font-bold text-ink mb-4">Mechanical vs. Membrane Keyboards</h2>
+        <p class="text-xs text-body leading-relaxed mb-6">
+          Under the plastic keycap lies the switch mechanism which registers your keypress. Understanding this structure helps diagnose stuck inputs.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="border border-hairline bg-canvas-soft-2 p-5 rounded-lg">
+            <h3 class="text-xs font-semibold text-ink uppercase font-mono tracking-wider mb-2">Membrane Keyboards</h3>
+            <p class="text-xs text-body leading-relaxed">
+              Uses a flexible three-layer plastic membrane sheet under all keys. Pressing a key pushes a rubber dome down, completing an electrical circuit. They are cheap to manufacture, quiet, but lack physical feedback and are prone to ghosting (matrix blocking).
+            </p>
+          </div>
+
+          <div class="border border-hairline bg-canvas-soft-2 p-5 rounded-lg">
+            <h3 class="text-xs font-semibold text-ink uppercase font-mono tracking-wider mb-2">Mechanical Keyboards</h3>
+            <p class="text-xs text-body leading-relaxed">
+              Each key has its own dedicated physical switch containing a metal spring, slider, and contacts. They offer distinct tactile bumps, acoustic clicks, faster actuation, and complete N-Key Rollover (every single key can register simultaneously).
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</Layout>
